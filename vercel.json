@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/api/storage", "destination": "/api/index?path=storage" },
+    { "source": "/api/chat", "destination": "/api/index?path=chat" },
+    { "source": "/api/search", "destination": "/api/index?path=search" }
+  ]
+}

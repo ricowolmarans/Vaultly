@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vaultly — Decide Faster</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<button class="mobile-nav-toggle" id="mobileNavToggle" aria-label="Toggle menu">☰</button>
+<div class="app">
+  <div class="sidebar-scrim" id="sidebarScrim"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <span class="brand-mark">◆</span>
+      <span class="brand-name">Vaultly</span>
+    </div>
+    <button class="btn-new-vault" id="newVaultBtn">+ New Vault</button>
+    <nav class="vault-list" id="vaultList"></nav>
+    <div class="sidebar-footer">
+      <button class="btn-ghost" id="exportBtn">Export</button>
+      <button class="btn-ghost" id="importBtn">Import</button>
+      <input type="file" id="importFile" accept=".json" hidden>
+    </div>
+    <div class="sync-status sync-synced" id="syncStatus">Synced</div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="vault-title">
+        <span class="vault-color-dot" id="activeVaultDot"></span>
+        <h1 id="activeVaultName">All Items</h1>
+        <span class="item-count" id="itemCount">0 items</span>
+      </div>
+      <div class="topbar-controls">
+        <select id="sortSelect" class="control">
+          <option value="priority-desc">Priority ↓</option>
+          <option value="price-asc">Price ↑</option>
+          <option value="price-desc">Price ↓</option>
+          <option value="rating-desc">Rating ↓</option>
+          <option value="name-asc">Name A–Z</option>
+          <option value="date-desc">Newest</option>
+        </select>
+        <select id="statusFilter" class="control">
+          <option value="all">All statuses</option>
+          <option value="researching">Researching</option>
+          <option value="shortlisted">Shortlisted</option>
+          <option value="decided">Decided</option>
+          <option value="purchased">Purchased</option>
+        </select>
+        <button class="btn-primary" id="addItemBtn">+ Add Item</button>
+      </div>
+    </header>
+    <section class="item-grid" id="itemGrid"></section>
+    <div class="empty-state" id="emptyState" hidden>
+      <p>No items here yet.</p>
+      <span>Add something you're trying to decide on — a projector, a GPU, whatever.</span>
+    </div>
+  </main>
+
+  <button class="mobile-chat-toggle" id="mobileChatToggle" aria-label="Toggle AI chat">🦉</button>
+  <aside class="chat-panel" id="chatPanel">
+    <div class="chat-header">
+      <span class="chat-title">🦉 Owl Alpha</span>
+      <button class="chat-collapse" id="chatCollapse">—</button>
+    </div>
+    <div class="chat-messages" id="chatMessages">
+      <div class="chat-msg chat-msg-ai">
+        Ask me to compare items in this vault, rank them, or search the web for current prices/specs.
+      </div>
+    </div>
+    <div class="chat-suggestions" id="chatSuggestions">
+      <button class="chip" data-prompt="Compare all items in this vault and rank them by value for money.">Rank by value</button>
+      <button class="chip" data-prompt="Search the web for current prices and specs of the items in this vault, then summarize.">🔍 Research prices</button>
+      <button class="chip" data-prompt="Which item here should I buy and why?">Pick a winner</button>
+    </div>
+    <form class="chat-input-row" id="chatForm">
+      <input type="text" id="chatInput" placeholder="Ask about your items..." autocomplete="off">
+      <button type="submit" id="chatSend">→</button>
+    </form>
+  </aside>
+</div>
+
+<div class="modal-overlay" id="itemModalOverlay" hidden>
+  <div class="modal">
+    <h2 id="modalTitle">Add Item</h2>
+    <form id="itemForm">
+      <input type="hidden" id="itemId">
+      <label>Name
+        <input type="text" id="fieldName" required placeholder="e.g. Epson EH-TW750 Projector">
+      </label>
+      <div class="form-row">
+        <label>Vault
+          <select id="fieldVault"></select>
+        </label>
+        <label>Status
+          <select id="fieldStatus">
+            <option value="researching">Researching</option>
+            <option value="shortlisted">Shortlisted</option>
+            <option value="decided">Decided</option>
+            <option value="purchased">Purchased</option>
+          </select>
+        </label>
+      </div>
+      <div class="form-row">
+        <label>Price (R)
+          <input type="number" id="fieldPrice" step="0.01" placeholder="0.00">
+        </label>
+        <label>Priority (1–5)
+          <input type="number" id="fieldPriority" min="1" max="5" value="3">
+        </label>
+        <label>Rating (1–5)
+          <input type="number" id="fieldRating" min="1" max="5" placeholder="—">
+        </label>
+      </div>
+      <label>Link
+        <input type="url" id="fieldUrl" placeholder="https://...">
+      </label>
+      <label>Notes
+        <textarea id="fieldNotes" rows="3" placeholder="Specs, pros/cons, why you're considering it..."></textarea>
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost btn-danger" id="deleteItemBtn" hidden>Delete Item</button>
+        <div class="modal-actions-right">
+          <button type="button" class="btn-ghost" id="cancelItemBtn">Cancel</button>
+          <button type="submit" class="btn-primary">Save</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-overlay" id="vaultModalOverlay" hidden>
+  <div class="modal modal-sm">
+    <h2 id="vaultModalTitle">New Vault</h2>
+    <form id="vaultForm">
+      <input type="hidden" id="vaultId">
+      <label>Name
+        <input type="text" id="vaultName" required placeholder="e.g. PC Parts">
+      </label>
+      <label>Color
+        <div class="color-pick">
+          <button type="button" class="swatch" data-color="red" style="--c:var(--red)"></button>
+          <button type="button" class="swatch" data-color="blue" style="--c:var(--blue)"></button>
+          <button type="button" class="swatch" data-color="green" style="--c:var(--green)"></button>
+        </div>
+        <input type="hidden" id="vaultColor" value="red">
+      </label>
+      <div class="vault-delete-options" id="vaultDeleteOptions" hidden>
+        <label class="checkbox-row">
+          <input type="checkbox" id="deleteVaultItemsCheck">
+          Also delete <span id="vaultItemCountLabel"></span> item(s) in this vault (otherwise they become unassigned)
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost btn-danger" id="deleteVaultBtn" hidden>Delete Vault</button>
+        <div class="modal-actions-right">
+          <button type="button" class="btn-ghost" id="cancelVaultBtn">Cancel</button>
+          <button type="submit" class="btn-primary" id="saveVaultBtn">Create</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
