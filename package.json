@@ -4,6 +4,6 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@libsql/client": "^0.6.0"
+    "@supabase/supabase-js": "^2.45.0"
   }
 }
